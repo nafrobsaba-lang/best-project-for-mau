@@ -44,7 +44,8 @@ $dashboardTranslations = [
         'pending' => 'Pending',
         'approved' => 'Approved',
         'rejected' => 'Rejected',
-        'completed' => 'Completed'
+        'completed' => 'Completed',
+        'submit_service_request' => 'Submit Service Request'
     ],
 
     'or' => [
@@ -77,7 +78,8 @@ $dashboardTranslations = [
         'pending' => 'Eegamaa Jira',
         'approved' => 'Mirkanaa’eera',
         'rejected' => 'Kufaa Ta’eera',
-        'completed' => 'Xumurameera'
+        'completed' => 'Xumurameera',
+        'submit_service_request' => 'Gaaffii Tajaajilaa Dhiyeessi'
     ],
 
     'am' => [
@@ -110,7 +112,8 @@ $dashboardTranslations = [
         'pending' => 'በመጠባበቅ ላይ',
         'approved' => 'ጸድቋል',
         'rejected' => 'ውድቅ ተደርጓል',
-        'completed' => 'ተጠናቋል'
+        'completed' => 'ተጠናቋል',
+        'submit_service_request' => 'የአገልግሎት ጥያቄ ያቅርቡ'
     ],
 
     'ti' => [
@@ -143,7 +146,8 @@ $dashboardTranslations = [
         'pending' => 'ኣብ ትጽቢት',
         'approved' => 'ጸዲቑ',
         'rejected' => 'ተነጺጉ',
-        'completed' => 'ተዛዚሙ'
+        'completed' => 'ተዛዚሙ',
+        'submit_service_request' => 'ሕቶ ኣገልግሎት ኣቕርብ'
     ]
 ];
 
@@ -466,6 +470,19 @@ try {
         <?php endif; ?>
 
     </div>
+
+    <!-- Student Service Request Button -->
+    <?php if ($userRole === 'Student'): ?>
+
+        <div style="margin-top: 25px; margin-bottom: 25px;">
+
+            <a href="requests/create.php" class="btn btn-primary">
+                + <?= e($dt['submit_service_request']) ?>
+            </a>
+
+        </div>
+
+    <?php endif; ?>
 
     <section class="section">
 

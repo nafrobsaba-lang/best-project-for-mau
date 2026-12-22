@@ -4,7 +4,6 @@ require_once '../config/db.php';
 require_once '../includes/functions.php';
 require_once '../includes/languages.php';
 
-// Keep the language selected on the homepage
 $currentLanguage = get_current_language();
 
 $loginTexts = [
@@ -18,8 +17,11 @@ $loginTexts = [
         'security_error' => 'Invalid security token. Please refresh the page.',
         'back_home' => 'Back to Home',
         'dark_mode' => 'Dark Mode',
-        'light_mode' => 'Light Mode'
+        'light_mode' => 'Light Mode',
+        'no_account' => "Don't have an account?",
+        'register' => 'Create Student Account'
     ],
+
     'or' => [
         'welcome' => 'Baga Nagaan Deebitan',
         'subtitle' => 'Herrega Buufata Dijitaalaa Yuunivarsiitii Mattuu keessanitti seenaa',
@@ -30,8 +32,11 @@ $loginTexts = [
         'security_error' => 'Mallattoon nageenyaa sirrii miti. Fuula haaromsaa.',
         'back_home' => 'Gara Fuula Jalqabaatti Deebi’i',
         'dark_mode' => 'Haala Dukkanaa',
-        'light_mode' => 'Haala Ifaa'
+        'light_mode' => 'Haala Ifaa',
+        'no_account' => 'Herrega hin qabduu?',
+        'register' => 'Herrega Barataa Uumi'
     ],
+
     'am' => [
         'welcome' => 'እንኳን ደህና መጡ',
         'subtitle' => 'ወደ መቱ ዩኒቨርሲቲ ዲጂታል ካምፓስ መለያዎ ይግቡ',
@@ -42,8 +47,11 @@ $loginTexts = [
         'security_error' => 'የደህንነት ምልክቱ ልክ አይደለም። ገጹን ያድሱ።',
         'back_home' => 'ወደ መነሻ ተመለስ',
         'dark_mode' => 'ጨለማ ሁኔታ',
-        'light_mode' => 'ብርሃን ሁኔታ'
+        'light_mode' => 'ብርሃን ሁኔታ',
+        'no_account' => 'መለያ የለዎትም?',
+        'register' => 'የተማሪ መለያ ይፍጠሩ'
     ],
+
     'ti' => [
         'welcome' => 'እንቋዕ ብደሓን መፃእኩም',
         'subtitle' => 'ናብ መለያ ዲጂታላዊ ማእከል ካምፓስ ዩኒቨርሲቲ መቱ እቶ',
@@ -54,7 +62,9 @@ $loginTexts = [
         'security_error' => 'ምልክት ድሕንነት ትኽክል ኣይኮነን። ገጽ ኣሐድስ።',
         'back_home' => 'ናብ መበገሲ ተመለስ',
         'dark_mode' => 'ጸልማት ሁነታ',
-        'light_mode' => 'ብርሃን ሁነታ'
+        'light_mode' => 'ብርሃን ሁነታ',
+        'no_account' => 'መለያ የብልካን?',
+        'register' => 'መለያ ተማሃራይ ፍጠር'
     ]
 ];
 
@@ -99,7 +109,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_name'] = $user['full_name'];
             $_SESSION['user_role'] = $user['role_name'];
 
-            // Preserve the language selected before login
             $supportedLanguages = get_supported_languages();
 
             if (
@@ -194,6 +203,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .login-card {
             animation: loginAppear 0.6s ease;
+        }
+
+        .register-prompt {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .register-prompt a {
+            display: inline-block;
+            margin-top: 8px;
+            color: var(--primary-green);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .register-prompt a:hover {
+            text-decoration: underline;
         }
 
         @keyframes loginAppear {
@@ -300,6 +328,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </button>
 
             </form>
+
+            <div class="register-prompt">
+
+                <p><?= e($txt['no_account']) ?></p>
+
+                <a href="register.php">
+                    <?= e($txt['register']) ?>
+                </a>
+
+            </div>
 
             <div class="login-back">
 
