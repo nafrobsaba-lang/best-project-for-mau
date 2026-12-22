@@ -2,6 +2,63 @@
 <?php
 require_once '../config/db.php';
 require_once '../includes/functions.php';
+require_once '../includes/languages.php';
+
+// Keep the language selected on the homepage
+$currentLanguage = get_current_language();
+
+$loginTexts = [
+    'en' => [
+        'welcome' => 'Welcome Back',
+        'subtitle' => 'Sign in to your Mattu Campus Hub account',
+        'email_placeholder' => 'Enter your university email',
+        'password_placeholder' => 'Enter your password',
+        'empty_error' => 'Please enter your email and password.',
+        'invalid_error' => 'Invalid email or password.',
+        'security_error' => 'Invalid security token. Please refresh the page.',
+        'back_home' => 'Back to Home',
+        'dark_mode' => 'Dark Mode',
+        'light_mode' => 'Light Mode'
+    ],
+    'or' => [
+        'welcome' => 'Baga Nagaan Deebitan',
+        'subtitle' => 'Herrega Buufata Dijitaalaa Yuunivarsiitii Mattuu keessanitti seenaa',
+        'email_placeholder' => 'Imeelii yuunivarsiitii keessanii galchaa',
+        'password_placeholder' => 'Jecha darbii keessan galchaa',
+        'empty_error' => 'Maaloo imeelii fi jecha darbii keessan galchaa.',
+        'invalid_error' => 'Imeelii ykn jechi darbii sirrii miti.',
+        'security_error' => 'Mallattoon nageenyaa sirrii miti. Fuula haaromsaa.',
+        'back_home' => 'Gara Fuula Jalqabaatti Deebi’i',
+        'dark_mode' => 'Haala Dukkanaa',
+        'light_mode' => 'Haala Ifaa'
+    ],
+    'am' => [
+        'welcome' => 'እንኳን ደህና መጡ',
+        'subtitle' => 'ወደ መቱ ዩኒቨርሲቲ ዲጂታል ካምፓስ መለያዎ ይግቡ',
+        'email_placeholder' => 'የዩኒቨርሲቲ ኢሜይልዎን ያስገቡ',
+        'password_placeholder' => 'የይለፍ ቃልዎን ያስገቡ',
+        'empty_error' => 'እባክዎ ኢሜይልና የይለፍ ቃል ያስገቡ።',
+        'invalid_error' => 'የኢሜይል ወይም የይለፍ ቃል ስህተት ነው።',
+        'security_error' => 'የደህንነት ምልክቱ ልክ አይደለም። ገጹን ያድሱ።',
+        'back_home' => 'ወደ መነሻ ተመለስ',
+        'dark_mode' => 'ጨለማ ሁኔታ',
+        'light_mode' => 'ብርሃን ሁኔታ'
+    ],
+    'ti' => [
+        'welcome' => 'እንቋዕ ብደሓን መፃእኩም',
+        'subtitle' => 'ናብ መለያ ዲጂታላዊ ማእከል ካምፓስ ዩኒቨርሲቲ መቱ እቶ',
+        'email_placeholder' => 'ኢመይል ዩኒቨርሲቲኻ ኣእቱ',
+        'password_placeholder' => 'መሕለፊ ቃልካ ኣእቱ',
+        'empty_error' => 'በጃኻ ኢመይልን መሕለፊ ቃልን ኣእቱ።',
+        'invalid_error' => 'ኢመይል ወይ መሕለፊ ቃል ትኽክል ኣይኮነን።',
+        'security_error' => 'ምልክት ድሕንነት ትኽክል ኣይኮነን። ገጽ ኣሐድስ።',
+        'back_home' => 'ናብ መበገሲ ተመለስ',
+        'dark_mode' => 'ጸልማት ሁነታ',
+        'light_mode' => 'ብርሃን ሁነታ'
+    ]
+];
+
+$txt = $loginTexts[$currentLanguage] ?? $loginTexts['en'];
 
 $error = '';
 
@@ -11,14 +68,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         !isset($_POST['csrf_token']) ||
         !verify_csrf_token($_POST['csrf_token'])
     ) {
-        die('Invalid security token. Please refresh the page.');
+        die(e($txt['security_error']));
     }
 
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if ($email === '' || $password === '') {
-        $error = 'Please enter your email and password.';
+
+        $error = $txt['empty_error'];
+
     } else {
 
         $stmt = $pdo->prepare("
@@ -30,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ");
 
         $stmt->execute([$email]);
-        $user = $stmt->fetch();
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user && password_verify($password, $user['password_hash'])) {
 
@@ -39,7 +98,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_name'] = $user['full_name'];
             $_SESSION['user_role'] = $user['role_name'];
-            $_SESSION['user_lang'] = $user['preferred_language'];
+
+            // Preserve the language selected before login
+            $supportedLanguages = get_supported_languages();
+
+            if (
+                isset($_SESSION['language']) &&
+                array_key_exists($_SESSION['language'], $supportedLanguages)
+            ) {
+                $selectedLanguage = $_SESSION['language'];
+
+            } elseif (
+                isset($user['preferred_language']) &&
+                array_key_exists($user['preferred_language'], $supportedLanguages)
+            ) {
+                $selectedLanguage = $user['preferred_language'];
+
+            } else {
+                $selectedLanguage = 'en';
+            }
+
+            set_current_language($selectedLanguage);
+
+            $languageStmt = $pdo->prepare("
+                UPDATE users
+                SET preferred_language = ?
+                WHERE id = ?
+            ");
+
+            $languageStmt->execute([
+                $selectedLanguage,
+                $user['id']
+            ]);
 
             $audit = $pdo->prepare("
                 INSERT INTO audit_logs (user_id, action, details)
@@ -56,19 +146,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit();
 
         } else {
-            $error = 'Invalid email or password.';
+
+            $error = $txt['invalid_error'];
+
         }
     }
 }
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= e($currentLanguage) ?>">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Login | Mattu Campus Hub</title>
+    <title><?= e(t('login')) ?> | Mattu Campus Hub</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
 
@@ -124,99 +217,103 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <body>
 
-<!-- Theme Toggle -->
-<button
-    type="button"
-    id="theme-toggle"
-    class="theme-toggle"
-    aria-label="Switch color theme"
->
-    🌙 Dark Mode
-</button>
+    <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle"
+        aria-label="Switch color theme"
+    >
+        🌙 <?= e($txt['dark_mode']) ?>
+    </button>
 
-<main class="login-page">
+    <main class="login-page">
 
-    <div class="login-card">
+        <div class="login-card">
 
-        <div class="login-heading">
+            <div class="login-heading">
 
-            <img
-                src="../assets/images/logo.png"
-                alt="Mattu University Logo"
-                class="login-logo"
-            >
+                <img
+                    src="../assets/images/logo.png"
+                    alt="Mattu University Logo"
+                    class="login-logo"
+                >
 
-            <h2>Welcome Back</h2>
+                <h2><?= e($txt['welcome']) ?></h2>
 
-            <p>Sign in to your Mattu Campus Hub account</p>
+                <p><?= e($txt['subtitle']) ?></p>
+
+            </div>
+
+            <?php if ($error !== ''): ?>
+                <div class="login-error" role="alert">
+                    <?= e($error) ?>
+                </div>
+            <?php endif; ?>
+
+            <form method="POST" action="">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= e(generate_csrf_token()) ?>"
+                >
+
+                <div class="login-form-group">
+
+                    <label for="email">
+                        <?= e(t('email')) ?>
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="<?= e($txt['email_placeholder']) ?>"
+                        autocomplete="username"
+                        required
+                    >
+
+                </div>
+
+                <div class="login-form-group">
+
+                    <label for="password">
+                        <?= e(t('password')) ?>
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="<?= e($txt['password_placeholder']) ?>"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary login-submit"
+                >
+                    <?= e(t('sign_in')) ?>
+                </button>
+
+            </form>
+
+            <div class="login-back">
+
+                <a href="../index.php">
+                    &larr; <?= e($txt['back_home']) ?>
+                </a>
+
+            </div>
 
         </div>
 
-        <?php if ($error !== ''): ?>
-            <div class="login-error" role="alert">
-                <?= e($error) ?>
-            </div>
-        <?php endif; ?>
+    </main>
 
-        <form method="POST" action="">
-
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= e(generate_csrf_token()) ?>"
-            >
-
-            <div class="login-form-group">
-
-                <label for="email">Email Address</label>
-
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your university email"
-                    autocomplete="username"
-                    required
-                >
-
-            </div>
-
-            <div class="login-form-group">
-
-                <label for="password">Password</label>
-
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Enter your password"
-                    autocomplete="current-password"
-                    required
-                >
-
-            </div>
-
-            <button
-                type="submit"
-                class="btn btn-primary login-submit"
-            >
-                Sign In
-            </button>
-
-        </form>
-
-        <div class="login-back">
-            <a href="../index.php">
-                &larr; Back to Home
-            </a>
-        </div>
-
-    </div>
-
-</main>
-
-<script src="../assets/js/script.js"></script>
-
+    <script src="../assets/js/script.js"></script>
 
 </body>
 </html>

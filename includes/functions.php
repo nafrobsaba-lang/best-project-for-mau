@@ -43,3 +43,50 @@ function e($string) {
 function generate_reference() {
     return 'MU-' . strtoupper(bin2hex(random_bytes(4)));
 }
+// Language Management
+function get_supported_languages() {
+    return [
+        'en' => 'English',
+        'or' => 'Afaan Oromoo',
+        'am' => 'አማርኛ',
+        'ti' => 'ትግርኛ'
+    ];
+}
+
+function get_current_language() {
+    $languages = get_supported_languages();
+
+    if (isset($_SESSION['user_lang']) &&
+        array_key_exists($_SESSION['user_lang'], $languages)) {
+        return $_SESSION['user_lang'];
+    }
+
+    if (isset($_SESSION['language']) &&
+        array_key_exists($_SESSION['language'], $languages)) {
+        return $_SESSION['language'];
+    }
+
+    return 'en';
+}
+
+function set_current_language($language) {
+    $languages = get_supported_languages();
+
+    if (array_key_exists($language, $languages)) {
+        $_SESSION['language'] = $language;
+        $_SESSION['user_lang'] = $language;
+    }
+}
+// Translation Function
+function t($key) {
+    global $translations;
+
+    $language = get_current_language();
+
+    if (isset($translations[$language][$key])) {
+        return $translations[$language][$key];
+    }
+
+    // Fallback to English
+    return $translations['en'][$key] ?? $key;
+}
