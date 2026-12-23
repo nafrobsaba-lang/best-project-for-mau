@@ -332,26 +332,66 @@ $officeName = $officeQuery->fetchColumn();
             line-height: 1.6;
         }
 
-        /* Professional navbar */
+        /* ===== PROFESSIONAL NAVBAR ===== */
+
         .navbar {
             width: 100%;
-            min-height: 76px;
-            background: #0a192f;
-            color: white;
-            padding: 14px 5%;
+            min-height: 78px;
+            background: linear-gradient(110deg, #07172c, #102d43);
+            color: #fff;
+            padding: 12px 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 20px;
-            box-shadow: 0 3px 14px rgba(0,0,0,.12);
+            box-shadow: 0 4px 18px rgba(0,0,0,.14);
+            position: relative;
+            z-index: 10;
         }
 
         .brand {
-            font-size: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 19px;
             font-weight: 750;
-            color: white;
-            letter-spacing: .2px;
+            letter-spacing: .3px;
             white-space: nowrap;
+            transition: opacity .25s ease;
+        }
+
+        .brand:hover {
+            opacity: .85;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00a886, #006847);
+            color: white;
+            font-size: 17px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(0,168,134,.25);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.3;
+        }
+
+        .brand-text small {
+            font-size: 11px;
+            color: #a8c8c1;
+            font-weight: 500;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
         }
 
         .nav-links {
@@ -362,30 +402,42 @@ $officeName = $officeQuery->fetchColumn();
         }
 
         .nav-links a {
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
             text-decoration: none;
             font-size: 14px;
-            font-weight: 600;
-            padding: 10px 17px;
-            border-radius: 8px;
-            transition: background .25s ease, transform .25s ease;
+            font-weight: 650;
+            padding: 11px 18px;
+            border-radius: 9px;
+            transition: all .25s ease;
         }
 
-        .nav-links a:first-child {
-            background: rgba(255,255,255,.10);
-            border: 1px solid rgba(255,255,255,.18);
+        .nav-links .dashboard-link {
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(255,255,255,.19);
         }
 
-        .nav-links a:last-child {
+        .nav-links .dashboard-link:hover {
+            background: rgba(255,255,255,.19);
+            transform: translateY(-2px);
+        }
+
+        .nav-links .logout-link {
             background: #008b70;
             border: 1px solid #008b70;
+            box-shadow: 0 3px 10px rgba(0,139,112,.2);
         }
 
-        .nav-links a:hover {
+        .nav-links .logout-link:hover {
             background: #00a886;
             border-color: #00a886;
             transform: translateY(-2px);
         }
+
+        /* ===== MAIN CONTAINER ===== */
 
         .container {
             width: 92%;
@@ -399,6 +451,7 @@ $officeName = $officeQuery->fetchColumn();
             padding: 30px;
             border-radius: 15px;
             margin-bottom: 25px;
+            box-shadow: 0 8px 22px rgba(0,104,71,.12);
         }
 
         .welcome h1 {
@@ -415,6 +468,8 @@ $officeName = $officeQuery->fetchColumn();
             font-weight: 600;
         }
 
+        /* ===== STATISTICS ===== */
+
         .stats {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -428,6 +483,12 @@ $officeName = $officeQuery->fetchColumn();
             border-radius: 13px;
             box-shadow: 0 3px 15px rgba(0,0,0,.04);
             border-left: 4px solid #008b70;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 22px rgba(0,0,0,.08);
         }
 
         .stat-card h3 {
@@ -440,6 +501,8 @@ $officeName = $officeQuery->fetchColumn();
             font-size: 27px;
             font-weight: 700;
         }
+
+        /* ===== REQUEST SECTION ===== */
 
         .section {
             background: white;
@@ -532,6 +595,7 @@ $officeName = $officeQuery->fetchColumn();
             color: white;
             cursor: pointer;
             font-weight: 600;
+            transition: background .2s ease;
         }
 
         button:hover {
@@ -573,10 +637,15 @@ $officeName = $officeQuery->fetchColumn();
             font-size: 13px;
         }
 
-        /* Dark mode */
+        /* ===== DARK MODE ===== */
+
         body.dark {
             background: #101b2b;
             color: #e6edf5;
+        }
+
+        body.dark .navbar {
+            background: linear-gradient(110deg, #050d19, #142438);
         }
 
         body.dark .section,
@@ -606,7 +675,12 @@ $officeName = $officeQuery->fetchColumn();
             border-color: #42556b;
         }
 
-        /* Responsive design */
+        body.dark .empty {
+            color: #b5c4d4;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+
         @media (max-width: 850px) {
             .stats {
                 grid-template-columns: repeat(2, 1fr);
@@ -616,24 +690,31 @@ $officeName = $officeQuery->fetchColumn();
         @media (max-width: 600px) {
             .navbar {
                 flex-direction: column;
-                align-items: stretch;
+                align-items: center;
                 padding: 16px 5%;
-                gap: 13px;
+                gap: 15px;
             }
 
             .brand {
-                text-align: center;
-                font-size: 18px;
+                font-size: 17px;
+            }
+
+            .brand-icon {
+                width: 39px;
+                height: 39px;
             }
 
             .nav-links {
                 justify-content: center;
                 width: 100%;
+                gap: 8px;
             }
 
             .nav-links a {
                 text-align: center;
                 flex: 1;
+                padding: 10px 8px;
+                font-size: 12px;
             }
 
             .stats {
@@ -667,12 +748,28 @@ $officeName = $officeQuery->fetchColumn();
 <body>
 
 <nav class="navbar">
-    <div class="brand">Mattu University | Staff</div>
+
+    <a href="index.php" class="brand">
+        <span class="brand-icon">MaU</span>
+
+        <span class="brand-text">
+            Mattu University
+            <small>Staff Dashboard</small>
+        </span>
+    </a>
 
     <div class="nav-links">
-        <a href="../index.php"><?= e($tr['back']) ?></a>
-        <a href="../../auth/logout.php"><?= e($tr['logout']) ?></a>
+        <a href="../index.php" class="dashboard-link">
+            <span>⌂</span>
+            <?= e($tr['back']) ?>
+        </a>
+
+        <a href="../../auth/logout.php" class="logout-link">
+            <span>↪</span>
+            <?= e($tr['logout']) ?>
+        </a>
     </div>
+
 </nav>
 
 <main class="container">
@@ -680,6 +777,7 @@ $officeName = $officeQuery->fetchColumn();
     <section class="welcome">
         <h1><?= e($tr['welcome']) ?>, <?= e($userName) ?>!</h1>
         <p><?= e($tr['subtitle']) ?></p>
+
         <div class="office-label">
             <?= e($tr['office']) ?>: <?= e($officeName ?: 'Not assigned') ?>
         </div>
@@ -694,6 +792,7 @@ $officeName = $officeQuery->fetchColumn();
     <?php endif; ?>
 
     <section class="stats">
+
         <div class="stat-card">
             <h3><?= e($tr['total']) ?></h3>
             <p><?= $totalRequests ?></p>
@@ -713,14 +812,17 @@ $officeName = $officeQuery->fetchColumn();
             <h3><?= e($tr['completed']) ?></h3>
             <p><?= $completedCount ?></p>
         </div>
+
     </section>
 
     <section class="section">
+
         <h2><?= e($tr['requests']) ?></h2>
 
         <?php if (count($requests) > 0): ?>
 
         <div class="table-wrap">
+
             <table>
                 <thead>
                     <tr>
@@ -735,10 +837,14 @@ $officeName = $officeQuery->fetchColumn();
                 </thead>
 
                 <tbody>
+
                 <?php foreach ($requests as $request): ?>
+
                     <tr>
                         <td><?= e($request['reference_number']) ?></td>
+
                         <td><?= e($request['student_name']) ?></td>
+
                         <td><?= e($request['category_name']) ?></td>
 
                         <td>
@@ -759,6 +865,7 @@ $officeName = $officeQuery->fetchColumn();
                         </td>
 
                         <td>
+
                             <form method="POST" class="update-form">
 
                                 <input type="hidden" name="csrf_token"
@@ -790,6 +897,7 @@ $officeName = $officeQuery->fetchColumn();
                                             <?= e($tr[$status]) ?>
                                         </option>
                                     <?php endforeach; ?>
+
                                 </select>
 
                                 <label><?= e($tr['remarks']) ?></label>
@@ -802,11 +910,15 @@ $officeName = $officeQuery->fetchColumn();
                                 </button>
 
                             </form>
+
                         </td>
                     </tr>
+
                 <?php endforeach; ?>
+
                 </tbody>
             </table>
+
         </div>
 
         <?php else: ?>
@@ -816,6 +928,7 @@ $officeName = $officeQuery->fetchColumn();
             </div>
 
         <?php endif; ?>
+
     </section>
 
 </main>
