@@ -45,7 +45,10 @@ $dashboardTranslations = [
         'approved' => 'Approved',
         'rejected' => 'Rejected',
         'completed' => 'Completed',
-        'submit_service_request' => 'Submit Service Request'
+        'submit_service_request' => 'Submit Service Request',
+        'request_action_description' => 'Request a university service and track its progress directly from your dashboard.',
+        'open_staff_dashboard' => 'Open Staff Dashboard',
+        'staff_dashboard_description' => 'View student requests, update their status and respond to students.'
     ],
 
     'or' => [
@@ -79,7 +82,10 @@ $dashboardTranslations = [
         'approved' => 'Mirkanaa’eera',
         'rejected' => 'Kufaa Ta’eera',
         'completed' => 'Xumurameera',
-        'submit_service_request' => 'Gaaffii Tajaajilaa Dhiyeessi'
+        'submit_service_request' => 'Gaaffii Tajaajilaa Dhiyeessi',
+        'request_action_description' => 'Tajaajila yunivarsiitii gaafadhaa; adeemsa gaaffii keessanii daashboordii irraa hordofaa.',
+        'open_staff_dashboard' => 'Daashboordii Hojjetaa Bani',
+        'staff_dashboard_description' => 'Gaaffii barattootaa ilaali, haala isaanii jijjiiri, deebii kenni.'
     ],
 
     'am' => [
@@ -113,7 +119,10 @@ $dashboardTranslations = [
         'approved' => 'ጸድቋል',
         'rejected' => 'ውድቅ ተደርጓል',
         'completed' => 'ተጠናቋል',
-        'submit_service_request' => 'የአገልግሎት ጥያቄ ያቅርቡ'
+        'submit_service_request' => 'የአገልግሎት ጥያቄ ያቅርቡ',
+        'request_action_description' => 'የዩኒቨርሲቲ አገልግሎት ይጠይቁ፤ የጥያቄዎን ሂደት ከዳሽቦርድዎ ይከታተሉ።',
+        'open_staff_dashboard' => 'የሰራተኛ ዳሽቦርድ ክፈት',
+        'staff_dashboard_description' => 'የተማሪዎችን ጥያቄዎች ይመልከቱ፣ ሁኔታቸውን ያዘምኑ።'
     ],
 
     'ti' => [
@@ -147,7 +156,10 @@ $dashboardTranslations = [
         'approved' => 'ጸዲቑ',
         'rejected' => 'ተነጺጉ',
         'completed' => 'ተዛዚሙ',
-        'submit_service_request' => 'ሕቶ ኣገልግሎት ኣቕርብ'
+        'submit_service_request' => 'ሕቶ ኣገልግሎት ኣቕርብ',
+        'request_action_description' => 'ኣገልግሎት ዩኒቨርሲቲ ሕተቱ፤ ምዕባለ ሕቶኹም ካብ ዳሽቦርድኩም ተኸታተሉ።',
+        'open_staff_dashboard' => 'ዳሽቦርድ ሰራሕተኛ ክፈት',
+        'staff_dashboard_description' => 'ሕቶታት ተማሃሮ ርአዩ፣ ኩነታቶም ኣሐድሱ።'
     ]
 ];
 
@@ -274,19 +286,37 @@ try {
 
     } elseif ($userRole === 'Staff') {
 
-        $stats['requests'] = (int) $pdo->query(
-            "SELECT COUNT(*) FROM service_requests"
-        )->fetchColumn();
+        // Count requests assigned to this staff member's office
+        $stmt = $pdo->prepare("
+            SELECT COUNT(*)
+            FROM service_requests
+            WHERE office_id = (
+                SELECT office_id
+                FROM users
+                WHERE id = ?
+            )
+        ");
+        $stmt->execute([$userId]);
 
-        $stmt = $pdo->query("
+        $stats['requests'] = (int) $stmt->fetchColumn();
+
+        // Get recent requests from the assigned office only
+        $stmt = $pdo->prepare("
             SELECT sr.*, u.full_name,
                    sc.name AS category_name
             FROM service_requests sr
             LEFT JOIN users u ON sr.user_id = u.id
             LEFT JOIN service_categories sc ON sr.category_id = sc.id
+            WHERE sr.office_id = (
+                SELECT office_id
+                FROM users
+                WHERE id = ?
+            )
             ORDER BY sr.created_at DESC
             LIMIT 5
         ");
+
+        $stmt->execute([$userId]);
 
     } else {
         http_response_code(403);
@@ -471,16 +501,74 @@ try {
 
     </div>
 
-    <!-- Student Service Request Button -->
+    <!-- Modern Student Service Request Action -->
     <?php if ($userRole === 'Student'): ?>
 
-        <div style="margin-top: 25px; margin-bottom: 25px;">
+        <section class="student-request-action" aria-labelledby="request-action-title">
 
-            <a href="requests/create.php" class="btn btn-primary">
-                + <?= e($dt['submit_service_request']) ?>
+            <div class="request-action-content">
+
+                <div class="request-action-icon" aria-hidden="true">📋</div>
+
+                <div class="request-action-text">
+                    <h3 id="request-action-title">
+                        <?= e($dt['submit_service_request']) ?>
+                    </h3>
+
+                    <p>
+                        <?= e($dt['request_action_description']) ?>
+                    </p>
+                </div>
+
+            </div>
+
+            <a href="requests/create.php" class="request-action-button">
+                <span aria-hidden="true">+</span>
+                <?= e($dt['submit_service_request']) ?>
+                <span class="request-action-arrow" aria-hidden="true">→</span>
             </a>
 
-        </div>
+        </section>
+
+    <?php endif; ?>
+
+    <!-- Staff Dashboard Action -->
+    <?php if ($userRole === 'Staff'): ?>
+
+        <section class="student-request-action"
+                 aria-labelledby="staff-action-title">
+
+            <div class="request-action-content">
+
+                <div class="request-action-icon" aria-hidden="true">
+                    🏢
+                </div>
+
+                <div class="request-action-text">
+
+                    <h3 id="staff-action-title">
+                        <?= e($dt['open_staff_dashboard']) ?>
+                    </h3>
+
+                    <p>
+                        <?= e($dt['staff_dashboard_description']) ?>
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a href="staff/index.php" class="request-action-button">
+
+                <?= e($dt['open_staff_dashboard']) ?>
+
+                <span class="request-action-arrow" aria-hidden="true">
+                    →
+                </span>
+
+            </a>
+
+        </section>
 
     <?php endif; ?>
 
@@ -518,10 +606,12 @@ try {
                         </p>
 
                         <?php if ($userRole !== 'Student'): ?>
+
                             <p>
                                 <?= e($dt['submitted_by']) ?>:
                                 <?= e($request['full_name'] ?? 'Unknown') ?>
                             </p>
+
                         <?php endif; ?>
 
                     </div>

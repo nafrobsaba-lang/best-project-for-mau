@@ -700,3 +700,294 @@ footer {
     color: #ffffff;
     border-color: #087f5b;
 }
+.login-success {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    border: 1px solid #22c55e !important;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.login-success p,
+.login-success a {
+    color: #166534 !important;
+}
+
+.login-success a {
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+/* =========================================
+   13. PREMIUM DASHBOARD DESIGN
+   ========================================= */
+
+main.section {
+    padding-top: 120px;
+    min-height: 75vh;
+}
+
+main.section > .section-title {
+    text-align: left;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    color: var(--primary-green);
+    margin-bottom: 10px;
+}
+
+main.section > .section-subtitle {
+    text-align: left;
+    margin: 0 0 35px;
+    max-width: 750px;
+    color: var(--text-muted);
+}
+
+/* Dashboard statistics */
+main.section > .grid-3 {
+    margin-top: 25px;
+    gap: 22px;
+}
+
+main.section .card {
+    padding: 25px;
+    border-radius: 18px;
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-sm);
+}
+
+main.section .card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+main.section .card h3 {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+main.section .card h2 {
+    color: var(--primary-green);
+    font-size: 32px;
+}
+
+main.section .card-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+}
+
+/* Student request action */
+.student-request-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    flex-wrap: wrap;
+    padding: 28px;
+    margin: 30px 0;
+    border: 1px solid rgba(0, 128, 96, 0.25);
+    border-radius: 18px;
+    background: var(--bg-white);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.student-request-action:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.request-action-content {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.request-action-icon {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: rgba(0, 128, 96, 0.12);
+    font-size: 27px;
+}
+
+.request-action-text h3 {
+    color: var(--text-dark);
+    font-size: 18px;
+    margin-bottom: 7px;
+}
+
+.request-action-text p {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.request-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 12px;
+    background: var(--primary-green);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+    transition: var(--transition);
+}
+
+.request-action-button:hover {
+    background: var(--primary-dark);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.request-action-arrow {
+    font-size: 19px;
+}
+
+/* Dashboard content sections */
+main.section > section.section {
+    max-width: 100%;
+    padding: 45px 0 15px;
+    margin: 0;
+}
+
+main.section > section.section > .section-title {
+    text-align: left;
+    font-size: 1.6rem;
+    margin-bottom: 22px;
+}
+
+main.section > section.section > .card {
+    padding: 25px;
+}
+
+/* Recent request items */
+main.section .card > div[style*="border-bottom"] {
+    padding: 18px 0 !important;
+}
+
+main.section .card > div[style*="border-bottom"]:last-child {
+    border-bottom: none !important;
+}
+
+main.section .card > div h3 {
+    color: var(--text-dark);
+    font-size: 17px;
+}
+
+main.section .card > div p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+/* Announcements */
+main.section .grid-3 article.card {
+    height: 100%;
+}
+
+main.section .grid-3 article.card small {
+    display: block;
+    margin-top: 18px;
+    color: var(--text-muted);
+}
+
+/* Dashboard navbar spacing */
+.nav-links > span {
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* Dark mode improvements */
+[data-theme="dark"] main.section .card,
+[data-theme="dark"] .student-request-action {
+    background: var(--bg-white);
+    border-color: var(--border-light);
+}
+
+[data-theme="dark"] .request-action-text h3,
+[data-theme="dark"] main.section .card h3 {
+    color: var(--text-dark);
+}
+
+[data-theme="dark"] main.section > .section-title {
+    color: #55c99a;
+}
+
+/* Responsive dashboard */
+@media (max-width: 768px) {
+    main.section {
+        padding: 110px 18px 35px;
+    }
+
+    main.section > .section-title {
+        font-size: 1.7rem;
+    }
+
+    .student-request-action {
+        align-items: stretch;
+        padding: 20px;
+    }
+
+    .request-action-content {
+        align-items: flex-start;
+    }
+
+    .request-action-button {
+        width: 100%;
+    }
+
+    main.section > section.section {
+        padding-top: 30px;
+    }
+
+    main.section > section.section > .section-title {
+        font-size: 1.35rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .request-action-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 23px;
+    }
+
+    .request-action-text h3 {
+        font-size: 16px;
+    }
+
+    main.section .card {
+        padding: 20px;
+    }
+}
+/* Center Dashboard Welcome Section */
+main.section > h1.section-title,
+main.section > p.section-subtitle {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+main.section > h1.section-title {
+    width: 100%;
+}
+
+main.section > p.section-subtitle {
+    width: 100%;
+}

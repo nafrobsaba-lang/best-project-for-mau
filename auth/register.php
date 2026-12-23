@@ -25,6 +25,7 @@ $texts = [
         'error' => 'Registration failed. Please try again.',
         'security' => 'Invalid security token. Please refresh the page.'
     ],
+
     'or' => [
         'title' => 'Herrega Barataa Uumuu',
         'subtitle' => 'Buufata Dijitaalaa Yuunivarsiitii Mattuu fayyadamuuf galmaa\'aa',
@@ -43,6 +44,7 @@ $texts = [
         'error' => 'Galmeen hin milkoofne. Irra deebi\'ii yaali.',
         'security' => 'Mallattoon nageenyaa sirrii miti. Fuula haaromsi.'
     ],
+
     'am' => [
         'title' => 'የተማሪ መለያ ይፍጠሩ',
         'subtitle' => 'የመቱ ዩኒቨርሲቲ ዲጂታል ካምፓስ ለመጠቀም ይመዝገቡ',
@@ -61,6 +63,7 @@ $texts = [
         'error' => 'ምዝገባው አልተሳካም። እንደገና ይሞክሩ።',
         'security' => 'የደህንነት ምልክቱ ልክ አይደለም። ገጹን ያድሱ።'
     ],
+
     'ti' => [
         'title' => 'መለያ ተማሃራይ ፍጠር',
         'subtitle' => 'ንማእከል ዲጂታላዊ ካምፓስ መቱ ዩኒቨርሲቲ ንምጥቃም ተመዝገብ',
@@ -131,11 +134,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 } else {
 
-                    // Public registration can only create Student accounts.
+                    // Public registration creates Student accounts only.
                     $roleStmt = $pdo->prepare(
                         "SELECT id FROM roles WHERE name = ? LIMIT 1"
                     );
                     $roleStmt->execute(['Student']);
+
                     $studentRole = $roleStmt->fetch(PDO::FETCH_ASSOC);
 
                     if (!$studentRole) {
@@ -150,7 +154,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         $insert = $pdo->prepare("
                             INSERT INTO users
-                            (role_id, full_name, email, password_hash, preferred_language)
+                            (
+                                role_id,
+                                full_name,
+                                email,
+                                password_hash,
+                                preferred_language
+                            )
                             VALUES (?, ?, ?, ?, ?)
                         ");
 
@@ -177,6 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!DOCTYPE html>
 <html lang="<?= e($currentLanguage) ?>">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -201,23 +212,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             >
 
             <h2><?= e($txt['title']) ?></h2>
+
             <p><?= e($txt['subtitle']) ?></p>
 
         </div>
 
         <?php if ($error !== ''): ?>
+
             <div class="login-error" role="alert">
                 <?= e($error) ?>
             </div>
+
         <?php endif; ?>
 
+
         <?php if ($success !== ''): ?>
-            <div class="login-error" role="status">
+
+            <div class="login-success" role="status">
+
                 <?= e($success) ?>
+
                 <p>
-                    <a href="login.php"><?= e($txt['login']) ?></a>
+                    <a href="login.php">
+                        <?= e($txt['login']) ?>
+                    </a>
                 </p>
+
             </div>
+
         <?php else: ?>
 
             <form method="POST" action="">
@@ -229,7 +251,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 >
 
                 <div class="login-form-group">
-                    <label for="full_name"><?= e($txt['name']) ?></label>
+
+                    <label for="full_name">
+                        <?= e($txt['name']) ?>
+                    </label>
+
                     <input
                         type="text"
                         id="full_name"
@@ -238,10 +264,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         autocomplete="name"
                         required
                     >
+
                 </div>
 
+
                 <div class="login-form-group">
-                    <label for="email"><?= e($txt['email']) ?></label>
+
+                    <label for="email">
+                        <?= e($txt['email']) ?>
+                    </label>
+
                     <input
                         type="email"
                         id="email"
@@ -250,10 +282,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         autocomplete="email"
                         required
                     >
+
                 </div>
 
+
                 <div class="login-form-group">
-                    <label for="password"><?= e($txt['password']) ?></label>
+
+                    <label for="password">
+                        <?= e($txt['password']) ?>
+                    </label>
+
                     <input
                         type="password"
                         id="password"
@@ -262,12 +300,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         autocomplete="new-password"
                         required
                     >
+
                 </div>
 
+
                 <div class="login-form-group">
+
                     <label for="confirm_password">
                         <?= e($txt['confirm']) ?>
                     </label>
+
                     <input
                         type="password"
                         id="confirm_password"
@@ -276,7 +318,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         autocomplete="new-password"
                         required
                     >
+
                 </div>
+
 
                 <button
                     type="submit"
@@ -289,14 +333,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <?php endif; ?>
 
+
         <div class="login-back">
+
             <p>
-                <a href="login.php"><?= e($txt['login']) ?></a>
+                <a href="login.php">
+                    <?= e($txt['login']) ?>
+                </a>
             </p>
 
             <a href="../index.php">
                 &larr; <?= e($txt['back']) ?>
             </a>
+
         </div>
 
     </div>
