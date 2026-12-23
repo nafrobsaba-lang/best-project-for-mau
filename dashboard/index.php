@@ -4,14 +4,16 @@ require_once '../config/db.php';
 require_once '../includes/functions.php';
 require_once '../includes/languages.php';
 
-// Only logged-in users can access the dashboard
 require_login();
 
 $userId = $_SESSION['user_id'];
 $userName = $_SESSION['user_name'];
 $userRole = $_SESSION['user_role'];
 
-// Dashboard translations
+/* =========================
+   DASHBOARD TRANSLATIONS
+========================= */
+
 $dashboardTranslations = [
 
     'en' => [
@@ -25,6 +27,8 @@ $dashboardTranslations = [
         'total_service_requests' => 'Total Service Requests',
         'recent_requests' => 'Recent Service Requests',
         'latest_announcements' => 'Latest Announcements',
+        'notifications' => 'Notifications',
+        'no_notifications' => 'No notifications yet.',
         'reference' => 'Reference',
         'category' => 'Category',
         'status' => 'Status',
@@ -32,15 +36,14 @@ $dashboardTranslations = [
         'no_requests' => 'No service requests available yet.',
         'no_announcements' => 'No Announcements Yet',
         'announcements_empty' => 'Published campus announcements will appear here.',
-        'theme' => 'Theme',
         'logout' => 'Logout',
-        'home' => 'Home',
         'administrator' => 'Administrator',
         'student' => 'Student',
         'staff' => 'Staff',
         'error' => 'Unable to load dashboard information.',
         'access_denied' => 'Access denied.',
         'submitted' => 'Submitted',
+        'under review' => 'Under Review',
         'pending' => 'Pending',
         'approved' => 'Approved',
         'rejected' => 'Rejected',
@@ -62,6 +65,8 @@ $dashboardTranslations = [
         'total_service_requests' => 'Gaaffiiwwan Tajaajilaa Waliigalaa',
         'recent_requests' => 'Gaaffiiwwan Tajaajilaa Dhiheenya',
         'latest_announcements' => 'Beeksisawwan Haaraa',
+        'notifications' => 'Beeksisa',
+        'no_notifications' => 'Ammaaf beeksisni hin jiru.',
         'reference' => 'Lakkoofsa Wabii',
         'category' => 'Ramaddii',
         'status' => 'Haala',
@@ -69,15 +74,14 @@ $dashboardTranslations = [
         'no_requests' => 'Ammaaf gaaffiin tajaajilaa hin jiru.',
         'no_announcements' => 'Beeksisni Hin Jiru',
         'announcements_empty' => 'Beeksisawwan mooraa maxxanfaman asitti ni mul’atu.',
-        'theme' => 'Bifa',
         'logout' => 'Ba’i',
-        'home' => 'Mana',
         'administrator' => 'Bulchaa',
         'student' => 'Barataa',
         'staff' => 'Hojjetaa',
         'error' => 'Odeeffannoo daashboordii fe’uun hin danda’amne.',
         'access_denied' => 'Hayyamni hin kennamne.',
         'submitted' => 'Dhiyaateera',
+        'under review' => 'Qoratamaa Jira',
         'pending' => 'Eegamaa Jira',
         'approved' => 'Mirkanaa’eera',
         'rejected' => 'Kufaa Ta’eera',
@@ -99,6 +103,8 @@ $dashboardTranslations = [
         'total_service_requests' => 'ጠቅላላ የአገልግሎት ጥያቄዎች',
         'recent_requests' => 'የቅርብ ጊዜ የአገልግሎት ጥያቄዎች',
         'latest_announcements' => 'የቅርብ ጊዜ ማስታወቂያዎች',
+        'notifications' => 'ማሳወቂያዎች',
+        'no_notifications' => 'እስካሁን ማሳወቂያ የለም።',
         'reference' => 'የማጣቀሻ ቁጥር',
         'category' => 'ምድብ',
         'status' => 'ሁኔታ',
@@ -106,15 +112,14 @@ $dashboardTranslations = [
         'no_requests' => 'እስካሁን ምንም የአገልግሎት ጥያቄ የለም።',
         'no_announcements' => 'ማስታወቂያ የለም',
         'announcements_empty' => 'የታተሙ የካምፓስ ማስታወቂያዎች እዚህ ይታያሉ።',
-        'theme' => 'ገጽታ',
         'logout' => 'ውጣ',
-        'home' => 'መነሻ',
         'administrator' => 'አስተዳዳሪ',
         'student' => 'ተማሪ',
         'staff' => 'ሰራተኛ',
         'error' => 'የዳሽቦርድ መረጃን መጫን አልተቻለም።',
         'access_denied' => 'መዳረሻ አልተፈቀደም።',
         'submitted' => 'ቀርቧል',
+        'under review' => 'በግምገማ ላይ',
         'pending' => 'በመጠባበቅ ላይ',
         'approved' => 'ጸድቋል',
         'rejected' => 'ውድቅ ተደርጓል',
@@ -136,6 +141,8 @@ $dashboardTranslations = [
         'total_service_requests' => 'ጠቕላላ ሕቶታት ኣገልግሎት',
         'recent_requests' => 'ናይ ቀረባ ግዜ ሕቶታት ኣገልግሎት',
         'latest_announcements' => 'ሓደሽቲ ምልክታታት',
+        'notifications' => 'ምልክታታት',
+        'no_notifications' => 'ክሳብ ሕጂ ምልክታታት የለዉን።',
         'reference' => 'ቁጽሪ መወከሲ',
         'category' => 'ምድብ',
         'status' => 'ኩነታት',
@@ -143,15 +150,14 @@ $dashboardTranslations = [
         'no_requests' => 'ክሳብ ሕጂ ሕቶታት ኣገልግሎት የለዉን።',
         'no_announcements' => 'ምልክታታት የለዉን',
         'announcements_empty' => 'ዝተሓትሙ ምልክታታት ካምፓስ ኣብዚ ክርኣዩ እዮም።',
-        'theme' => 'ቅርጺ',
         'logout' => 'ውፃእ',
-        'home' => 'መበገሲ',
         'administrator' => 'ኣመሓዳሪ',
         'student' => 'ተማሃራይ',
         'staff' => 'ሰራሕተኛ',
         'error' => 'ሓበሬታ ዳሽቦርድ ምጽዓን ኣይተኻእለን።',
         'access_denied' => 'ፍቓድ የብልኩምን።',
         'submitted' => 'ቀሪቡ',
+        'under review' => 'ኣብ ግምገማ',
         'pending' => 'ኣብ ትጽቢት',
         'approved' => 'ጸዲቑ',
         'rejected' => 'ተነጺጉ',
@@ -163,7 +169,10 @@ $dashboardTranslations = [
     ]
 ];
 
-// Handle language change
+/* =========================
+   LANGUAGE HANDLING
+========================= */
+
 $supportedLanguages = get_supported_languages();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['language'])) {
@@ -194,14 +203,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['language'])) {
     exit();
 }
 
-// Get selected language
 $currentLanguage = get_current_language();
-$dt = $dashboardTranslations[$currentLanguage] ?? $dashboardTranslations['en'];
+
+$dt = $dashboardTranslations[$currentLanguage]
+    ?? $dashboardTranslations['en'];
 
 $userRoleKey = strtolower($userRole);
 $translatedRole = $dt[$userRoleKey] ?? $userRole;
 
-// Theme button translations
+/* =========================
+   THEME TRANSLATIONS
+========================= */
+
 $themeButtonTranslations = [
     'en' => [
         'dark' => '🌙 Dark Mode',
@@ -224,14 +237,22 @@ $themeButtonTranslations = [
 $themeTexts = $themeButtonTranslations[$currentLanguage]
     ?? $themeButtonTranslations['en'];
 
+/* =========================
+   DATA VARIABLES
+========================= */
+
 $stats = [];
 $recentRequests = [];
 $announcements = [];
+$notifications = [];
 $pageError = '';
+
+/* =========================
+   FETCH DASHBOARD DATA
+========================= */
 
 try {
 
-    // Dashboard statistics based on user role
     if ($userRole === 'Administrator') {
 
         $stats['users'] = (int) $pdo->query(
@@ -263,30 +284,35 @@ try {
             FROM service_requests
             WHERE user_id = ?
         ");
+
         $stmt->execute([$userId]);
         $stats['requests'] = (int) $stmt->fetchColumn();
 
+        // Submitted and Under Review are counted as pending
         $stmt = $pdo->prepare("
             SELECT COUNT(*)
             FROM service_requests
-            WHERE user_id = ? AND status = 'Submitted'
+            WHERE user_id = ?
+            AND status IN ('Submitted', 'Under Review')
         ");
+
         $stmt->execute([$userId]);
         $stats['pending'] = (int) $stmt->fetchColumn();
 
         $stmt = $pdo->prepare("
             SELECT sr.*, sc.name AS category_name
             FROM service_requests sr
-            LEFT JOIN service_categories sc ON sr.category_id = sc.id
+            LEFT JOIN service_categories sc
+                ON sr.category_id = sc.id
             WHERE sr.user_id = ?
             ORDER BY sr.created_at DESC
             LIMIT 5
         ");
+
         $stmt->execute([$userId]);
 
     } elseif ($userRole === 'Staff') {
 
-        // Count requests assigned to this staff member's office
         $stmt = $pdo->prepare("
             SELECT COUNT(*)
             FROM service_requests
@@ -296,17 +322,17 @@ try {
                 WHERE id = ?
             )
         ");
-        $stmt->execute([$userId]);
 
+        $stmt->execute([$userId]);
         $stats['requests'] = (int) $stmt->fetchColumn();
 
-        // Get recent requests from the assigned office only
         $stmt = $pdo->prepare("
             SELECT sr.*, u.full_name,
                    sc.name AS category_name
             FROM service_requests sr
             LEFT JOIN users u ON sr.user_id = u.id
-            LEFT JOIN service_categories sc ON sr.category_id = sc.id
+            LEFT JOIN service_categories sc
+                ON sr.category_id = sc.id
             WHERE sr.office_id = (
                 SELECT office_id
                 FROM users
@@ -319,13 +345,32 @@ try {
         $stmt->execute([$userId]);
 
     } else {
+
         http_response_code(403);
         exit(e($dt['access_denied']));
     }
 
     $recentRequests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Select announcement language using a safe column mapping
+    /* Notifications for students */
+
+    if ($userRole === 'Student') {
+
+        $notificationStmt = $pdo->prepare("
+            SELECT id, message
+            FROM notifications
+            WHERE user_id = ?
+            ORDER BY id DESC
+            LIMIT 5
+        ");
+
+        $notificationStmt->execute([$userId]);
+
+        $notifications = $notificationStmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /* Announcements in selected language */
+
     $announcementColumns = [
         'en' => ['title_en', 'content_en'],
         'or' => ['title_or', 'content_or'],
@@ -334,12 +379,15 @@ try {
     ];
 
     [$titleColumn, $contentColumn] =
-        $announcementColumns[$currentLanguage] ?? $announcementColumns['en'];
+        $announcementColumns[$currentLanguage]
+        ?? $announcementColumns['en'];
 
     $announcementSql = "
         SELECT
-            COALESCE(NULLIF($titleColumn, ''), title_en) AS display_title,
-            COALESCE(NULLIF($contentColumn, ''), content_en) AS display_content,
+            COALESCE(NULLIF($titleColumn, ''), title_en)
+                AS display_title,
+            COALESCE(NULLIF($contentColumn, ''), content_en)
+                AS display_content,
             published_at
         FROM announcements
         WHERE is_published = TRUE
@@ -348,9 +396,11 @@ try {
     ";
 
     $announcementStmt = $pdo->query($announcementSql);
+
     $announcements = $announcementStmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
+
     error_log($e->getMessage());
     $pageError = $dt['error'];
 }
@@ -360,32 +410,232 @@ try {
 <html lang="<?= e($currentLanguage) ?>">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title><?= e(t('dashboard')) ?> | Mattu Campus Hub</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        /* Dashboard content */
+
+        .dashboard-content {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 35px 24px;
+        }
+
+        .dashboard-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .dashboard-heading .section-title {
+            margin-bottom: 12px;
+        }
+
+        /* Request cards */
+
+        .request-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .request-item {
+            padding: 22px;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            background: var(--bg-white);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .request-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(0,0,0,.08);
+        }
+
+        .request-item h3 {
+            margin: 0 0 14px;
+            color: var(--text-dark);
+        }
+
+        .request-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 25px;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .request-details strong {
+            color: var(--text-dark);
+        }
+
+        .status-label {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(0,168,150,.12);
+            color: var(--accent-teal);
+        }
+
+        /* Notifications */
+
+        .notifications-section {
+            margin-top: 45px;
+        }
+
+        .notifications-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .notifications-heading .notification-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: rgba(0,168,150,.13);
+            font-size: 23px;
+        }
+
+        .notifications-heading h2 {
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .notification-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 22px;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--accent-teal);
+            border-radius: 14px;
+            background: var(--bg-white);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .notification-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,.08);
+        }
+
+        .notification-symbol {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: rgba(0,168,150,.13);
+            font-size: 20px;
+        }
+
+        .notification-message {
+            margin: 0;
+            line-height: 1.7;
+            color: var(--text-dark);
+            overflow-wrap: anywhere;
+        }
+
+        .empty-notifications {
+            text-align: center;
+            padding: 35px 20px;
+            border: 1px dashed var(--border-light);
+            border-radius: 14px;
+            background: var(--bg-white);
+            color: var(--text-light);
+        }
+
+        .empty-notifications .empty-icon {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        /* Announcements */
+
+        .announcement-card {
+            height: 100%;
+        }
+
+        .announcement-date {
+            display: block;
+            margin-top: 15px;
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 768px) {
+
+            .dashboard-content {
+                padding: 25px 15px;
+            }
+
+            .request-details {
+                display: grid;
+                gap: 9px;
+            }
+
+            .notification-item {
+                padding: 16px;
+            }
+
+        }
+    </style>
+
 </head>
 
 <body>
 
+<!-- NAVIGATION -->
+
 <nav class="navbar">
+
     <div class="nav-container">
 
         <a href="../index.php" class="nav-logo">
-            <img src="../assets/images/logo.png" alt="Mattu University Logo">
+
+            <img
+                src="../assets/images/logo.png"
+                alt="Mattu University Logo"
+            >
+
             <span>Digital Campus Hub</span>
+
         </a>
 
         <div class="nav-links">
 
             <span>
-                <?= e($userName) ?> (<?= e($translatedRole) ?>)
+                <?= e($userName) ?>
+                (<?= e($translatedRole) ?>)
             </span>
 
             <!-- Language selector -->
-            <form method="POST" action="index.php" style="display:inline-flex; align-items:center;">
+
+            <form
+                method="POST"
+                action="index.php"
+                style="display:inline-flex;align-items:center;"
+            >
 
                 <input
                     type="hidden"
@@ -398,27 +648,32 @@ try {
                     aria-label="Select language"
                     onchange="this.form.submit()"
                     style="
-                        padding: 10px;
-                        border-radius: 8px;
-                        border: 1px solid var(--border-light);
-                        background: var(--bg-white);
-                        color: var(--text-dark);
-                        cursor: pointer;
+                        padding:10px;
+                        border-radius:8px;
+                        border:1px solid var(--border-light);
+                        background:var(--bg-white);
+                        color:var(--text-dark);
+                        cursor:pointer;
                     "
                 >
+
                     <?php foreach ($supportedLanguages as $code => $languageName): ?>
+
                         <option
                             value="<?= e($code) ?>"
                             <?= $currentLanguage === $code ? 'selected' : '' ?>
                         >
                             <?= e($languageName) ?>
                         </option>
+
                     <?php endforeach; ?>
+
                 </select>
 
             </form>
 
-            <!-- Translated theme button -->
+            <!-- Theme button -->
+
             <button
                 type="button"
                 id="theme-toggle"
@@ -434,24 +689,37 @@ try {
             </a>
 
         </div>
+
     </div>
+
 </nav>
 
-<main class="section">
+<!-- MAIN DASHBOARD -->
 
-    <h1 class="section-title">
-        <?= e($dt['welcome']) ?>, <?= e($userName) ?>!
-    </h1>
+<main class="dashboard-content">
 
-    <p class="section-subtitle">
-        <?= e($dt['dashboard_intro']) ?>
-    </p>
+    <header class="dashboard-heading">
+
+        <h1 class="section-title">
+            <?= e($dt['welcome']) ?>,
+            <?= e($userName) ?>!
+        </h1>
+
+        <p class="section-subtitle">
+            <?= e($dt['dashboard_intro']) ?>
+        </p>
+
+    </header>
 
     <?php if ($pageError !== ''): ?>
+
         <div class="login-error" role="alert">
             <?= e($pageError) ?>
         </div>
+
     <?php endif; ?>
+
+    <!-- STATISTICS -->
 
     <div class="grid-3">
 
@@ -501,16 +769,23 @@ try {
 
     </div>
 
-    <!-- Modern Student Service Request Action -->
+    <!-- STUDENT REQUEST ACTION -->
+
     <?php if ($userRole === 'Student'): ?>
 
-        <section class="student-request-action" aria-labelledby="request-action-title">
+        <section
+            class="student-request-action"
+            aria-labelledby="request-action-title"
+        >
 
             <div class="request-action-content">
 
-                <div class="request-action-icon" aria-hidden="true">📋</div>
+                <div class="request-action-icon" aria-hidden="true">
+                    📋
+                </div>
 
                 <div class="request-action-text">
+
                     <h3 id="request-action-title">
                         <?= e($dt['submit_service_request']) ?>
                     </h3>
@@ -518,25 +793,36 @@ try {
                     <p>
                         <?= e($dt['request_action_description']) ?>
                     </p>
+
                 </div>
 
             </div>
 
-            <a href="requests/create.php" class="request-action-button">
+            <a
+                href="requests/create.php"
+                class="request-action-button"
+            >
                 <span aria-hidden="true">+</span>
+
                 <?= e($dt['submit_service_request']) ?>
-                <span class="request-action-arrow" aria-hidden="true">→</span>
+
+                <span class="request-action-arrow" aria-hidden="true">
+                    →
+                </span>
             </a>
 
         </section>
 
     <?php endif; ?>
 
-    <!-- Staff Dashboard Action -->
+    <!-- STAFF DASHBOARD ACTION -->
+
     <?php if ($userRole === 'Staff'): ?>
 
-        <section class="student-request-action"
-                 aria-labelledby="staff-action-title">
+        <section
+            class="student-request-action"
+            aria-labelledby="staff-action-title"
+        >
 
             <div class="request-action-content">
 
@@ -558,19 +844,22 @@ try {
 
             </div>
 
-            <a href="staff/index.php" class="request-action-button">
-
+            <a
+                href="staff/index.php"
+                class="request-action-button"
+            >
                 <?= e($dt['open_staff_dashboard']) ?>
 
                 <span class="request-action-arrow" aria-hidden="true">
                     →
                 </span>
-
             </a>
 
         </section>
 
     <?php endif; ?>
+
+    <!-- RECENT SERVICE REQUESTS -->
 
     <section class="section">
 
@@ -578,55 +867,138 @@ try {
             <?= e($dt['recent_requests']) ?>
         </h2>
 
-        <div class="card">
+        <div class="request-list">
 
             <?php if (!empty($recentRequests)): ?>
 
                 <?php foreach ($recentRequests as $request): ?>
 
-                    <div style="padding: 15px 0; border-bottom: 1px solid var(--border-light);">
+                    <article class="request-item">
 
-                        <h3><?= e($request['subject']) ?></h3>
+                        <h3>
+                            <?= e($request['subject']) ?>
+                        </h3>
 
-                        <p>
-                            <?= e($dt['reference']) ?>:
-                            <?= e($request['reference_number']) ?>
-                        </p>
+                        <div class="request-details">
 
-                        <p>
-                            <?= e($dt['category']) ?>:
-                            <?= e($request['category_name'] ?? 'N/A') ?>
-                        </p>
+                            <span>
+                                <?= e($dt['reference']) ?>:
+                                <strong>
+                                    <?= e($request['reference_number']) ?>
+                                </strong>
+                            </span>
 
-                        <p>
-                            <?= e($dt['status']) ?>:
-                            <strong>
-                                <?= e($dt[strtolower($request['status'])] ?? $request['status']) ?>
-                            </strong>
-                        </p>
+                            <span>
+                                <?= e($dt['category']) ?>:
+                                <strong>
+                                    <?= e($request['category_name'] ?? 'N/A') ?>
+                                </strong>
+                            </span>
 
-                        <?php if ($userRole !== 'Student'): ?>
+                            <span>
+                                <?= e($dt['status']) ?>:
 
-                            <p>
-                                <?= e($dt['submitted_by']) ?>:
-                                <?= e($request['full_name'] ?? 'Unknown') ?>
-                            </p>
+                                <?php
+                                $statusKey = strtolower($request['status']);
+                                ?>
 
-                        <?php endif; ?>
+                                <strong class="status-label">
+                                    <?= e($dt[$statusKey] ?? $request['status']) ?>
+                                </strong>
+                            </span>
 
-                    </div>
+                            <?php if ($userRole !== 'Student'): ?>
+
+                                <span>
+                                    <?= e($dt['submitted_by']) ?>:
+                                    <strong>
+                                        <?= e($request['full_name'] ?? 'Unknown') ?>
+                                    </strong>
+                                </span>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                    </article>
 
                 <?php endforeach; ?>
 
             <?php else: ?>
 
-                <p><?= e($dt['no_requests']) ?></p>
+                <article class="card">
+                    <p><?= e($dt['no_requests']) ?></p>
+                </article>
 
             <?php endif; ?>
 
         </div>
 
     </section>
+
+    <!-- STUDENT NOTIFICATIONS -->
+
+    <?php if ($userRole === 'Student'): ?>
+
+        <section class="notifications-section">
+
+            <div class="notifications-heading">
+
+                <div class="notification-icon">
+                    🔔
+                </div>
+
+                <h2>
+                    <?= e($dt['notifications']) ?>
+                </h2>
+
+            </div>
+
+            <?php if (!empty($notifications)): ?>
+
+                <div class="notification-list">
+
+                    <?php foreach ($notifications as $notification): ?>
+
+                        <article class="notification-item">
+
+                            <div class="notification-symbol">
+                                🔔
+                            </div>
+
+                            <div>
+
+                                <p class="notification-message">
+                                    <?= e($notification['message']) ?>
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            <?php else: ?>
+
+                <div class="empty-notifications">
+
+                    <span class="empty-icon">🔔</span>
+
+                    <p>
+                        <?= e($dt['no_notifications']) ?>
+                    </p>
+
+                </div>
+
+            <?php endif; ?>
+
+        </section>
+
+    <?php endif; ?>
+
+    <!-- LATEST ANNOUNCEMENTS -->
 
     <section class="section">
 
@@ -640,15 +1012,21 @@ try {
 
                 <?php foreach ($announcements as $announcement): ?>
 
-                    <article class="card">
+                    <article class="card announcement-card">
 
-                        <div class="card-icon">📢</div>
+                        <div class="card-icon">
+                            📢
+                        </div>
 
-                        <h3><?= e($announcement['display_title']) ?></h3>
+                        <h3>
+                            <?= e($announcement['display_title']) ?>
+                        </h3>
 
-                        <p><?= e($announcement['display_content']) ?></p>
+                        <p>
+                            <?= e($announcement['display_content']) ?>
+                        </p>
 
-                        <small>
+                        <small class="announcement-date">
                             <?= e($announcement['published_at']) ?>
                         </small>
 
@@ -659,8 +1037,15 @@ try {
             <?php else: ?>
 
                 <article class="card">
-                    <h3><?= e($dt['no_announcements']) ?></h3>
-                    <p><?= e($dt['announcements_empty']) ?></p>
+
+                    <h3>
+                        <?= e($dt['no_announcements']) ?>
+                    </h3>
+
+                    <p>
+                        <?= e($dt['announcements_empty']) ?>
+                    </p>
+
                 </article>
 
             <?php endif; ?>
@@ -671,11 +1056,18 @@ try {
 
 </main>
 
+<!-- FOOTER -->
+
 <footer>
+
     <div class="footer-bottom">
+
         &copy; 2026 Mattu University Digital Campus Hub.
+
         <?= e(t('all_rights_reserved')) ?>
+
     </div>
+
 </footer>
 
 <script src="../assets/js/script.js"></script>
