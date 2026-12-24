@@ -1,4 +1,3 @@
-
 <?php
 require_once '../config/db.php';
 require_once '../includes/functions.php';
@@ -51,7 +50,9 @@ $dashboardTranslations = [
         'submit_service_request' => 'Submit Service Request',
         'request_action_description' => 'Request a university service and track its progress directly from your dashboard.',
         'open_staff_dashboard' => 'Open Staff Dashboard',
-        'staff_dashboard_description' => 'View student requests, update their status and respond to students.'
+        'staff_dashboard_description' => 'View student requests, update their status and respond to students.',
+        'announcement_management' => 'Manage Announcements',
+        'announcement_management_description' => 'Publish new campus announcements and upload announcement images.'
     ],
 
     'or' => [
@@ -89,7 +90,9 @@ $dashboardTranslations = [
         'submit_service_request' => 'Gaaffii Tajaajilaa Dhiyeessi',
         'request_action_description' => 'Tajaajila yunivarsiitii gaafadhaa; adeemsa gaaffii keessanii daashboordii irraa hordofaa.',
         'open_staff_dashboard' => 'Daashboordii Hojjetaa Bani',
-        'staff_dashboard_description' => 'Gaaffii barattootaa ilaali, haala isaanii jijjiiri, deebii kenni.'
+        'staff_dashboard_description' => 'Gaaffii barattootaa ilaali, haala isaanii jijjiiri, deebii kenni.',
+        'announcement_management' => 'Beeksisawwan Bulchi',
+        'announcement_management_description' => 'Beeksisa haaraa maxxansi, suuraawwan beeksisaas olkaa’i.'
     ],
 
     'am' => [
@@ -127,7 +130,9 @@ $dashboardTranslations = [
         'submit_service_request' => 'የአገልግሎት ጥያቄ ያቅርቡ',
         'request_action_description' => 'የዩኒቨርሲቲ አገልግሎት ይጠይቁ፤ የጥያቄዎን ሂደት ከዳሽቦርድዎ ይከታተሉ።',
         'open_staff_dashboard' => 'የሰራተኛ ዳሽቦርድ ክፈት',
-        'staff_dashboard_description' => 'የተማሪዎችን ጥያቄዎች ይመልከቱ፣ ሁኔታቸውን ያዘምኑ።'
+        'staff_dashboard_description' => 'የተማሪዎችን ጥያቄዎች ይመልከቱ፣ ሁኔታቸውን ያዘምኑ።',
+        'announcement_management' => 'ማስታወቂያዎችን ያስተዳድሩ',
+        'announcement_management_description' => 'አዲስ የካምፓስ ማስታወቂያዎችን ያትሙ እና ምስሎችን ይጫኑ።'
     ],
 
     'ti' => [
@@ -165,7 +170,9 @@ $dashboardTranslations = [
         'submit_service_request' => 'ሕቶ ኣገልግሎት ኣቕርብ',
         'request_action_description' => 'ኣገልግሎት ዩኒቨርሲቲ ሕተቱ፤ ምዕባለ ሕቶኹም ካብ ዳሽቦርድኩም ተኸታተሉ።',
         'open_staff_dashboard' => 'ዳሽቦርድ ሰራሕተኛ ክፈት',
-        'staff_dashboard_description' => 'ሕቶታት ተማሃሮ ርአዩ፣ ኩነታቶም ኣሐድሱ።'
+        'staff_dashboard_description' => 'ሕቶታት ተማሃሮ ርአዩ፣ ኩነታቶም ኣሐድሱ።',
+        'announcement_management' => 'ምልክታታት ኣመሓድር',
+        'announcement_management_description' => 'ሓደሽቲ ምልክታታት ካምፓስ ኣሕትም፣ ስእልታት እውን ጽዓን።'
     ]
 ];
 
@@ -186,7 +193,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['language'])) {
 
     $newLanguage = $_POST['language'];
 
-    if (array_key_exists($newLanguage, $supportedLanguages)) {
+    if (
+        is_string($newLanguage) &&
+        array_key_exists($newLanguage, $supportedLanguages)
+    ) {
 
         set_current_language($newLanguage);
 
@@ -288,7 +298,6 @@ try {
         $stmt->execute([$userId]);
         $stats['requests'] = (int) $stmt->fetchColumn();
 
-        // Submitted and Under Review are counted as pending
         $stmt = $pdo->prepare("
             SELECT COUNT(*)
             FROM service_requests
@@ -352,7 +361,9 @@ try {
 
     $recentRequests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    /* Notifications for students */
+    /* =========================
+       STUDENT NOTIFICATIONS
+    ========================= */
 
     if ($userRole === 'Student') {
 
@@ -369,7 +380,9 @@ try {
         $notifications = $notificationStmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /* Announcements in selected language */
+    /* =========================
+       ANNOUNCEMENTS + IMAGES
+    ========================= */
 
     $announcementColumns = [
         'en' => ['title_en', 'content_en'],
@@ -388,6 +401,7 @@ try {
                 AS display_title,
             COALESCE(NULLIF($contentColumn, ''), content_en)
                 AS display_content,
+            image_path,
             published_at
         FROM announcements
         WHERE is_published = TRUE
@@ -419,12 +433,15 @@ try {
     <link rel="stylesheet" href="../assets/css/style.css">
 
     <style>
-        /* Dashboard content */
+
+        /* =========================
+           DASHBOARD CONTENT
+        ========================= */
 
         .dashboard-content {
             max-width: 1250px;
             margin: 0 auto;
-            padding: 35px 24px;
+            padding: 150px 24px 45px;
         }
 
         .dashboard-heading {
@@ -434,9 +451,83 @@ try {
 
         .dashboard-heading .section-title {
             margin-bottom: 12px;
+            color: var(--primary-green) !important;
         }
 
-        /* Request cards */
+        /* =========================
+           ANNOUNCEMENT MANAGEMENT ACTION
+        ========================= */
+
+        .announcement-admin-action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+            padding: 25px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-left: 5px solid var(--primary-green);
+            border-radius: 15px;
+            box-shadow: 0 5px 18px rgba(0,0,0,.05);
+        }
+
+        .announcement-admin-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .announcement-admin-icon {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: rgba(0,104,71,.12);
+            font-size: 27px;
+            flex-shrink: 0;
+        }
+
+        .announcement-admin-text h3 {
+            margin: 0 0 7px;
+            color: var(--text-dark);
+        }
+
+        .announcement-admin-text p {
+            margin: 0;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .announcement-admin-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            background: var(--primary-green);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            transition: .25s ease;
+            white-space: nowrap;
+        }
+
+        .announcement-admin-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,104,71,.2);
+        }
+
+        /* =========================
+           REQUEST CARDS
+        ========================= */
 
         .request-list {
             display: grid;
@@ -483,7 +574,9 @@ try {
             color: var(--accent-teal);
         }
 
-        /* Notifications */
+        /* =========================
+           NOTIFICATIONS
+        ========================= */
 
         .notifications-section {
             margin-top: 45px;
@@ -568,10 +661,48 @@ try {
             margin-bottom: 10px;
         }
 
-        /* Announcements */
+        /* =========================
+           ANNOUNCEMENTS
+        ========================= */
 
         .announcement-card {
             height: 100%;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .announcement-image-wrapper {
+            width: 100%;
+            height: 210px;
+            overflow: hidden;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            background: rgba(0,168,150,.08);
+        }
+
+        .announcement-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .35s ease;
+        }
+
+        .announcement-card:hover .announcement-image {
+            transform: scale(1.04);
+        }
+
+        .announcement-card h3 {
+            overflow-wrap: anywhere;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .announcement-card p {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+            color: var(--text-light);
         }
 
         .announcement-date {
@@ -581,12 +712,27 @@ try {
             font-size: 12px;
         }
 
-        /* Responsive */
+        /* =========================
+           NAVIGATION
+        ========================= */
+
+        .navbar .nav-links > span {
+            color: var(--primary-green) !important;
+            font-weight: 700;
+        }
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
 
         @media (max-width: 768px) {
 
             .dashboard-content {
-                padding: 25px 15px;
+                padding: 130px 15px 30px;
+            }
+
+            .dashboard-heading {
+                margin-bottom: 25px;
             }
 
             .request-details {
@@ -598,14 +744,47 @@ try {
                 padding: 16px;
             }
 
+            .announcement-image-wrapper {
+                height: 190px;
+            }
+
+            .announcement-admin-action {
+                align-items: stretch;
+            }
+
+            .announcement-admin-button {
+                width: 100%;
+            }
         }
+
+        @media (max-width: 480px) {
+
+            .dashboard-content {
+                padding: 125px 12px 25px;
+            }
+
+            .dashboard-heading .section-title {
+                font-size: 25px;
+            }
+
+            .dashboard-heading .section-subtitle {
+                font-size: 14px;
+            }
+
+            .announcement-admin-content {
+                align-items: flex-start;
+            }
+        }
+
     </style>
 
 </head>
 
 <body>
 
-<!-- NAVIGATION -->
+<!-- =========================
+     NAVIGATION
+========================= -->
 
 <nav class="navbar">
 
@@ -694,7 +873,9 @@ try {
 
 </nav>
 
-<!-- MAIN DASHBOARD -->
+<!-- =========================
+     MAIN DASHBOARD
+========================= -->
 
 <main class="dashboard-content">
 
@@ -768,6 +949,50 @@ try {
         <?php endif; ?>
 
     </div>
+
+    <!-- ADMIN ANNOUNCEMENT MANAGEMENT ACTION -->
+
+    <?php if ($userRole === 'Administrator'): ?>
+
+        <section
+            class="announcement-admin-action"
+            aria-labelledby="announcement-admin-title"
+        >
+
+            <div class="announcement-admin-content">
+
+                <div class="announcement-admin-icon" aria-hidden="true">
+                    📢
+                </div>
+
+                <div class="announcement-admin-text">
+
+                    <h3 id="announcement-admin-title">
+                        <?= e($dt['announcement_management']) ?>
+                    </h3>
+
+                    <p>
+                        <?= e($dt['announcement_management_description']) ?>
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a
+                href="admin/announcements/index.php"
+                class="announcement-admin-button"
+            >
+                <span aria-hidden="true">+</span>
+
+                <?= e($dt['announcement_management']) ?>
+
+                <span aria-hidden="true">→</span>
+            </a>
+
+        </section>
+
+    <?php endif; ?>
 
     <!-- STUDENT REQUEST ACTION -->
 
@@ -998,7 +1223,10 @@ try {
 
     <?php endif; ?>
 
-    <!-- LATEST ANNOUNCEMENTS -->
+    <!-- =========================
+         LATEST ANNOUNCEMENTS
+         WITH UPLOADED IMAGES
+    ========================= -->
 
     <section class="section">
 
@@ -1014,9 +1242,33 @@ try {
 
                     <article class="card announcement-card">
 
-                        <div class="card-icon">
-                            📢
-                        </div>
+                        <?php if (!empty($announcement['image_path'])): ?>
+
+                            <?php
+                            $imageFile = basename($announcement['image_path']);
+
+                            $imageUrl = '/mattu-campus-hub/uploads/announcements/'
+                                . rawurlencode($imageFile);
+                            ?>
+
+                            <div class="announcement-image-wrapper">
+
+                                <img
+                                    src="<?= e($imageUrl) ?>"
+                                    alt="<?= e($announcement['display_title']) ?>"
+                                    class="announcement-image"
+                                    loading="lazy"
+                                >
+
+                            </div>
+
+                        <?php else: ?>
+
+                            <div class="card-icon">
+                                📢
+                            </div>
+
+                        <?php endif; ?>
 
                         <h3>
                             <?= e($announcement['display_title']) ?>
@@ -1026,9 +1278,13 @@ try {
                             <?= e($announcement['display_content']) ?>
                         </p>
 
-                        <small class="announcement-date">
-                            <?= e($announcement['published_at']) ?>
-                        </small>
+                        <?php if (!empty($announcement['published_at'])): ?>
+
+                            <small class="announcement-date">
+                                <?= e($announcement['published_at']) ?>
+                            </small>
+
+                        <?php endif; ?>
 
                     </article>
 
