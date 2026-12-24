@@ -1,4 +1,3 @@
-
 <?php
 require_once 'includes/functions.php';
 require_once 'config/db.php';
@@ -10,11 +9,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['language'])) {
     $selected_language = $_POST['language'];
     $supported_languages = get_supported_languages();
 
-    if (array_key_exists($selected_language, $supported_languages)) {
+    if (is_string($selected_language) &&
+        array_key_exists($selected_language, $supported_languages)) {
 
         set_current_language($selected_language);
 
-        // Save selected language in browser for one year
         setcookie(
             'preferred_language',
             $selected_language,
@@ -28,7 +27,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['language'])) {
             ]
         );
 
-        // Save language preference for logged-in users
         if (isset($_SESSION['user_id'])) {
             try {
                 $language_stmt = $pdo->prepare("
@@ -58,7 +56,12 @@ if (
     !isset($_SESSION['user_lang']) &&
     isset($_COOKIE['preferred_language'])
 ) {
-    set_current_language($_COOKIE['preferred_language']);
+    $cookie_language = $_COOKIE['preferred_language'];
+
+    if (is_string($cookie_language) &&
+        array_key_exists($cookie_language, get_supported_languages())) {
+        set_current_language($cookie_language);
+    }
 }
 
 $current_language = get_current_language();
@@ -81,7 +84,7 @@ $content_column = [
 $title_field = $title_column[$current_language] ?? 'title_en';
 $content_field = $content_column[$current_language] ?? 'content_en';
 
-// Fetch latest published announcements
+// Fetch latest published announcements for public visitors
 $announcements = [];
 
 try {
@@ -99,32 +102,17 @@ try {
     error_log($e->getMessage());
 }
 
-// Helper for announcement translation fallback
+// Announcement translation fallback
 function announcement_text($announcement, $field) {
 
-    if (!empty($announcement[$field])) {
+    if (isset($announcement[$field]) &&
+        trim($announcement[$field]) !== '') {
         return $announcement[$field];
     }
 
-    $english_field = str_replace(
-        [
-            'title_or',
-            'title_am',
-            'title_ti',
-            'content_or',
-            'content_am',
-            'content_ti'
-        ],
-        [
-            'title_en',
-            'title_en',
-            'title_en',
-            'content_en',
-            'content_en',
-            'content_en'
-        ],
-        $field
-    );
+    $english_field = strpos($field, 'title_') === 0
+        ? 'title_en'
+        : 'content_en';
 
     return $announcement[$english_field] ?? '';
 }
@@ -135,16 +123,76 @@ function announcement_text($announcement, $field) {
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Mattu University | Digital Campus Hub</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
+          rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        /* Public announcement cards */
+        .public-announcement {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            text-align: left;
+            overflow: hidden;
+            gap: 0;
+        }
+
+        .public-announcement-image {
+            width: 100%;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .public-announcement-image img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: none;
+            object-fit: contain;
+            transform: none;
+        }
+
+        .public-announcement:hover .public-announcement-image img {
+            transform: none;
+        }
+
+        .public-announcement-content {
+            width: 100%;
+            min-width: 0;
+            text-align: left;
+        }
+
+        .public-announcement-content h3 {
+            margin: 0 0 10px;
+            overflow-wrap: anywhere;
+            text-align: left;
+        }
+
+        .public-announcement-content p {
+            margin: 0 0 12px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-line;
+            text-align: left;
+        }
+
+        .public-announcement-content small {
+            display: block;
+            color: var(--text-light);
+        }
+    </style>
 </head>
 
 <body>
@@ -155,7 +203,8 @@ function announcement_text($announcement, $field) {
     <div class="nav-container">
 
         <a href="index.php" class="nav-logo">
-            <img src="assets/images/logo.png" alt="Mattu University Logo">
+            <img src="assets/images/logo.png"
+                 alt="Mattu University Logo">
             <span>Digital Campus Hub</span>
         </a>
 
@@ -176,7 +225,9 @@ function announcement_text($announcement, $field) {
             </a>
 
             <!-- LANGUAGE SELECTOR -->
-            <form method="POST" action="index.php" class="language-form">
+            <form method="POST"
+                  action="index.php"
+                  class="language-form">
 
                 <select
                     name="language"
@@ -184,11 +235,13 @@ function announcement_text($announcement, $field) {
                     onchange="this.form.submit()"
                 >
 
-                    <?php foreach (get_supported_languages() as $code => $name): ?>
+                    <?php foreach (get_supported_languages()
+                        as $code => $name): ?>
 
                         <option
                             value="<?= e($code) ?>"
-                            <?= $current_language === $code ? 'selected' : '' ?>
+                            <?= $current_language === $code
+                                ? 'selected' : '' ?>
                         >
                             <?= e($name) ?>
                         </option>
@@ -218,6 +271,7 @@ function announcement_text($announcement, $field) {
             id="mobile-menu-toggle"
             aria-label="Open navigation menu"
             aria-expanded="false"
+            type="button"
         >
             ☰
         </button>
@@ -274,21 +328,47 @@ function announcement_text($announcement, $field) {
 
             <?php foreach ($announcements as $announcement): ?>
 
-                <article class="card reveal">
+                <article class="card public-announcement">
 
-                    <div class="card-icon">📢</div>
+                    <?php if (!empty($announcement['image_path'])): ?>
 
-                    <h3>
-                        <?= e(announcement_text($announcement, $title_field)) ?>
-                    </h3>
+                        <div class="public-announcement-image">
 
-                    <p>
-                        <?= e(announcement_text($announcement, $content_field)) ?>
-                    </p>
+                            <img
+                                src="/mattu-campus-hub/uploads/announcements/<?= e(rawurlencode(basename($announcement['image_path']))) ?>"
+                                alt="<?= e(announcement_text(
+                                    $announcement, $title_field
+                                )) ?>"
+                                loading="lazy"
+                            >
 
-                    <small>
-                        <?= e($announcement['published_at'] ?? '') ?>
-                    </small>
+                        </div>
+
+                    <?php else: ?>
+
+                        <div class="card-icon">📢</div>
+
+                    <?php endif; ?>
+
+                    <div class="public-announcement-content">
+
+                        <h3>
+                            <?= e(announcement_text(
+                                $announcement, $title_field
+                            )) ?>
+                        </h3>
+
+                        <p>
+                            <?= e(announcement_text(
+                                $announcement, $content_field
+                            )) ?>
+                        </p>
+
+                        <small>
+                            <?= e($announcement['published_at'] ?? '') ?>
+                        </small>
+
+                    </div>
 
                 </article>
 
@@ -296,7 +376,7 @@ function announcement_text($announcement, $field) {
 
         <?php else: ?>
 
-            <div class="card reveal">
+            <div class="card">
 
                 <div class="card-icon">📢</div>
 
@@ -400,7 +480,8 @@ function announcement_text($announcement, $field) {
 
     <div class="grid-3" style="margin-top: 3rem;">
 
-        <div class="reveal stagger-1" style="text-align: center;">
+        <div class="reveal stagger-1"
+             style="text-align: center;">
 
             <h3 style="color: var(--primary-green);
                        font-size: 3rem;">1</h3>
@@ -413,7 +494,8 @@ function announcement_text($announcement, $field) {
 
         </div>
 
-        <div class="reveal stagger-2" style="text-align: center;">
+        <div class="reveal stagger-2"
+             style="text-align: center;">
 
             <h3 style="color: var(--primary-green);
                        font-size: 3rem;">2</h3>
@@ -426,7 +508,8 @@ function announcement_text($announcement, $field) {
 
         </div>
 
-        <div class="reveal stagger-3" style="text-align: center;">
+        <div class="reveal stagger-3"
+             style="text-align: center;">
 
             <h3 style="color: var(--primary-green);
                        font-size: 3rem;">3</h3>
@@ -520,7 +603,6 @@ function announcement_text($announcement, $field) {
     </div>
 
 </footer>
-
 
 <script src="assets/js/script.js"></script>
 
